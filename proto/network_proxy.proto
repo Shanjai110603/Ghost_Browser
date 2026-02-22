@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package ghostbrowser.network;
+
+// Network Proxy Service - Traffic routing and filtering
+service NetworkProxy {
+  // Configure proxy settings
+  rpc ConfigureProxy(ProxyConfigRequest) returns (ProxyConfigResponse);
+  
+  // Get connection status
+  rpc GetConnectionStatus(ConnectionStatusRequest) returns (ConnectionStatusResponse);
+  
+  // Get traffic statistics
+  rpc GetTrafficStats(TrafficStatsRequest) returns (TrafficStatsResponse);
+  
+  // Block/allow domain
+  rpc SetDomainFilter(DomainFilterRequest) returns (DomainFilterResponse);
+}
+
+// Proxy Configuration
+enum ProxyMode {
+  PROXY_MODE_DIRECT = 0;      // Direct connection
+  PROXY_MODE_VPN = 1;          // Route through VPN
+  PROXY_MODE_TOR = 2;          // Route through Tor
+}
+
+message ProxyConfigRequest {
+  ProxyMode mode = 1;
+  string vpn_config = 2;  // VPN configuration (if mode = VPN)
+  bool fail_closed = 3;    // Block all traffic on proxy failure
+}
+
+message ProxyConfigResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+// Connection Status
+message ConnectionStatusRequest {}
+
+enum ConnectionState {
+  CONNECTION_STATE_DISCONNECTED = 0;
+  CONNECTION_STATE_CONNECTING = 1;
+  CONNECTION_STATE_CONNECTED = 2;
+  CONNECTION_STATE_ERROR = 3;
+}
+
+message ConnectionStatusResponse {
+  ConnectionState state = 1;
+  ProxyMode current_mode = 2;
+  string public_ip = 3;
+  string country = 4;
+  bool is_tor_active = 5;
+  bool is_vpn_active = 6;
+}
+
+// Traffic Statistics
+message TrafficStatsRequest {
+  bool reset = 1;  // Reset counters after reading
+}
+
+message TrafficStatsResponse {
+  uint64 bytes_sent = 1;
+  uint64 bytes_received = 2;
+  uint64 requests_total = 3;
+  uint64 requests_blocked = 4;
+  repeated string blocked_domains = 5;
+}
+
+// Domain Filtering
+message DomainFilterRequest {
+  string domain = 1;
+  bool allow = 2;  // true = allow, false = block
+}
+
+message DomainFilterResponse {
+  bool success = 1;
+}

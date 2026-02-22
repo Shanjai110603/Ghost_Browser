@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+package ghostbrowser.vm;
+
+// VM Manager Service - Controls VM lifecycle
+service VmManager {
+  // Start the VM
+  rpc StartVm(StartVmRequest) returns (StartVmResponse);
+  
+  // Stop the VM
+  rpc StopVm(StopVmRequest) returns (StopVmResponse);
+  
+  // Suspend the VM
+  rpc SuspendVm(SuspendVmRequest) returns (SuspendVmResponse);
+  
+  // Resume the VM
+  rpc ResumeVm(ResumeVmRequest) returns (ResumeVmResponse);
+  
+  // Get VM status
+  rpc GetVmStatus(VmStatusRequest) returns (VmStatusResponse);
+  
+  // Send input to VM
+  rpc SendInput(InputEvent) returns (InputResponse);
+  
+  // Get framebuffer/screen data
+  rpc GetFramebuffer(FramebufferRequest) returns (stream FramebufferData);
+}
+
+// VM Configuration
+message VmConfig {
+  uint32 memory_mb = 1;          // Memory in MB
+  uint32 cpu_count = 2;           // Number of vCPUs
+  string disk_path = 3;           // Path to disk image
+  string kernel_path = 4;         // Path to kernel
+  uint32 screen_width = 5;        // Display width
+  uint32 screen_height = 6;       // Display height
+}
+
+// Start VM Request
+message StartVmRequest {
+  VmConfig config = 1;
+}
+
+message StartVmResponse {
+  bool success = 1;
+  string error_message = 2;
+  string vm_id = 3;
+}
+
+// Stop VM Request
+message StopVmRequest {
+  string vm_id = 1;
+  bool force = 2;  // Force shutdown vs graceful
+}
+
+message StopVmResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+// Suspend VM
+message SuspendVmRequest {
+  string vm_id = 1;
+}
+
+message SuspendVmResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+// Resume VM
+message ResumeVmRequest {
+  string vm_id = 1;
+}
+
+message ResumeVmResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+// VM Status
+message VmStatusRequest {
+  string vm_id = 1;
+}
+
+enum VmState {
+  VM_STATE_UNKNOWN = 0;
+  VM_STATE_STOPPED = 1;
+  VM_STATE_RUNNING = 2;
+  VM_STATE_SUSPENDED = 3;
+  VM_STATE_ERROR = 4;
+}
+
+message VmStatusResponse {
+  VmState state = 1;
+  uint64 uptime_seconds = 2;
+  uint64 memory_used_mb = 3;
+  float cpu_usage_percent = 4;
+}
+
+// Input Events (keyboard, mouse)
+enum InputType {
+  INPUT_TYPE_KEYBOARD = 0;
+  INPUT_TYPE_MOUSE_MOVE = 1;
+  INPUT_TYPE_MOUSE_BUTTON = 2;
+  INPUT_TYPE_MOUSE_WHEEL = 3;
+}
+
+message InputEvent {
+  InputType type = 1;
+  
+  // Keyboard
+  uint32 key_code = 2;
+  bool key_down = 3;
+  
+  // Mouse
+  int32 mouse_x = 4;
+  int32 mouse_y = 5;
+  uint32 mouse_button = 6;  // 0=left, 1=right, 2=middle
+  int32 wheel_delta = 7;
+}
+
+message InputResponse {
+  bool success = 1;
+}
+
+// Framebuffer/Screen Data
+message FramebufferRequest {
+  string vm_id = 1;
+}
+
+message FramebufferData {
+  uint32 width = 1;
+  uint32 height = 2;
+  bytes pixels = 3;  // RGBA pixel data
+  uint64 frame_number = 4;
+}

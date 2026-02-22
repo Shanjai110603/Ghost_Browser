@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package ghostbrowser.browser;
+
+// Browser Control Service - Controls browser inside VM
+service BrowserControl {
+  // Navigate to URL
+  rpc Navigate(NavigateRequest) returns (NavigateResponse);
+  
+  // Go back
+  rpc GoBack(BackRequest) returns (BackResponse);
+  
+  // Go forward
+  rpc GoForward(ForwardRequest) returns (ForwardResponse);
+  
+  // Reload page
+  rpc Reload(ReloadRequest) returns (ReloadResponse);
+  
+  // Get page info
+  rpc GetPageInfo(PageInfoRequest) returns (PageInfoResponse);
+  
+  // Execute JavaScript
+  rpc ExecuteJavaScript(JavaScriptRequest) returns (JavaScriptResponse);
+  
+  // Get security analysis from AI
+  rpc GetSecurityAnalysis(SecurityRequest) returns (SecurityResponse);
+}
+
+// Navigation
+message NavigateRequest {
+  string url = 1;
+}
+
+message NavigateResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+message BackRequest {}
+message BackResponse {
+  bool success = 1;
+}
+
+message ForwardRequest {}
+message ForwardResponse {
+  bool success = 1;
+}
+
+message ReloadRequest {
+  bool bypass_cache = 1;
+}
+
+message ReloadResponse {
+  bool success = 1;
+}
+
+// Page Info
+message PageInfoRequest {}
+
+message PageInfoResponse {
+  string url = 1;
+  string title = 2;
+  bool is_secure = 3;  // HTTPS
+  string certificate_info = 4;
+  repeated string cookies = 5;
+}
+
+// JavaScript Execution
+message JavaScriptRequest {
+  string code = 1;
+}
+
+message JavaScriptResponse {
+  bool success = 1;
+  string result = 2;
+  string error_message = 3;
+}
+
+// Security Analysis (AI integration)
+message SecurityRequest {
+  string url = 1;
+  string page_content = 2;
+}
+
+enum ThreatLevel {
+  THREAT_LEVEL_SAFE = 0;
+  THREAT_LEVEL_LOW = 1;
+  THREAT_LEVEL_MEDIUM = 2;
+  THREAT_LEVEL_HIGH = 3;
+  THREAT_LEVEL_CRITICAL = 4;
+}
+
+message SecurityResponse {
+  ThreatLevel threat_level = 1;
+  repeated string warnings = 2;
+  string ai_analysis = 3;
+  bool is_phishing = 4;
+  float confidence_score = 5;
+}

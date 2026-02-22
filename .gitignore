@@ -1,0 +1,19 @@
+# Rust build output
+target/
+
+# C++ build output
+components/vm-manager/build/
+
+# Dependencies / large binaries
+dependencies/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

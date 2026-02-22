@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package ghostbrowser.vault;
+
+// Encrypted Vault Service - Secure storage for user data
+service Vault {
+  // Create new vault
+  rpc CreateVault(CreateVaultRequest) returns (CreateVaultResponse);
+  
+  // Unlock vault
+  rpc UnlockVault(UnlockVaultRequest) returns (UnlockVaultResponse);
+  
+  // Lock vault
+  rpc LockVault(LockVaultRequest) returns (LockVaultResponse);
+  
+  // Store data
+  rpc StoreData(StoreDataRequest) returns (StoreDataResponse);
+  
+  // Retrieve data
+  rpc RetrieveData(RetrieveDataRequest) returns (RetrieveDataResponse);
+  
+  // Delete data
+  rpc DeleteData(DeleteDataRequest) returns (DeleteDataResponse);
+  
+  // List stored items
+  rpc ListItems(ListItemsRequest) returns (ListItemsResponse);
+}
+
+// Vault Creation
+message CreateVaultRequest {
+  string password = 1;
+  bytes salt = 2;  // For key derivation
+}
+
+message CreateVaultResponse {
+  bool success = 1;
+  string error_message = 2;
+  string vault_id = 3;
+}
+
+// Unlock Vault
+message UnlockVaultRequest {
+  string vault_id = 1;
+  string password = 2;
+}
+
+message UnlockVaultResponse {
+  bool success = 1;
+  string error_message = 2;
+  string session_token = 3;  // Token for subsequent operations
+}
+
+// Lock Vault
+message LockVaultRequest {
+  string vault_id = 1;
+  string session_token = 2;
+}
+
+message LockVaultResponse {
+  bool success = 1;
+}
+
+// Store Data
+message StoreDataRequest {
+  string vault_id = 1;
+  string session_token = 2;
+  string key = 3;         // Item identifier
+  bytes data = 4;          // Encrypted data
+  map<string, string> metadata = 5;  // Optional metadata
+}
+
+message StoreDataResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+// Retrieve Data
+message RetrieveDataRequest {
+  string vault_id = 1;
+  string session_token = 2;
+  string key = 3;
+}
+
+message RetrieveDataResponse {
+  bool success = 1;
+  bytes data = 2;
+  map<string, string> metadata = 3;
+  string error_message = 4;
+}
+
+// Delete Data
+message DeleteDataRequest {
+  string vault_id = 1;
+  string session_token = 2;
+  string key = 3;
+}
+
+message DeleteDataResponse {
+  bool success = 1;
+  string error_message = 2;
+}
+
+// List Items
+message ListItemsRequest {
+  string vault_id = 1;
+  string session_token = 2;
+}
+
+message VaultItem {
+  string key = 1;
+  uint64 size_bytes = 2;
+  int64 created_timestamp = 3;
+  int64 modified_timestamp = 4;
+  map<string, string> metadata = 5;
+}
+
+message ListItemsResponse {
+  bool success = 1;
+  repeated VaultItem items = 2;
+  string error_message = 3;
+}
